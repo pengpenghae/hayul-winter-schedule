@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="하율이 시간표">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231F513B'/><text x='50' y='67' font-size='58' text-anchor='middle'>⏰</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231F513B'/><text x='50' y='67' font-size='58' text-anchor='middle'>⏰</text></svg>">
+<title>하율이 겨울방학 시간표</title>
+<style>
+  /*
+   * 3 possible physical forms:
+   * 1) 초등학교 교실 초록 칠판 위 분필 시간표와 자석 스티커
+   * 2) 책상 위 노란 나무 클립보드에 꽂힌 하루 계획표
+   * 3) 문방구 공부 스티커판 (빈 칸에 별 도장을 쾅 찍는 판)
+   *
+   * Chosen look: 따뜻한 크림노랑 책상 위(#FFFDF5) + 교실 초록 칠판 헤더(#1F513B) + 별 도장 스티커판.
+   * 하율이가 매일 열어 시간표를 한눈에 보고, 끝난 공부를 꾹 눌러 별 도장을 찍는 화면.
+   */
+
+  :root {
+    --bg: #FFFDF5;
+    --surface: #FFFFFF;
+    --surface-rest: #F4F1E6;
+    --board: #1F513B;
+    --board-deep: #163C2B;
+    --board-text: #FDFBF2;
+    --ink: #1E2420;
+    --ink-muted: #5A645D;
+    --accent: #E8831A;
+    --accent-soft: #FFF1DC;
+    --done-bg: #ECF8F0;
+    --done-border: #2F855A;
+    --done-ink: #1B5E3C;
+    --border: #E5E0D0;
+    --tag-kor: #D94848;
+    --tag-kor-bg: #FDECEC;
+    --tag-math: #2563EB;
+    --tag-math-bg: #EBF2FE;
+    --tag-eng: #0D9488;
+    --tag-eng-bg: #E6F7F5;
+    --tag-app: #7C3AED;
+    --tag-app-bg: #F3ECFE;
+    --tag-rev: #B45309;
+    --tag-rev-bg: #FEF3C7;
+    --shadow: 0 2px 10px rgba(30, 36, 32, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121714;
+      --surface: #1B231E;
+      --surface-rest: #161C18;
+      --board: #1B4332;
+      --board-deep: #132F23;
+      --board-text: #F4F7F4;
+      --ink: #EEF2EE;
+      --ink-muted: #A3B0A7;
+      --accent: #F59E0B;
+      --accent-soft: #332510;
+      --done-bg: #173022;
+      --done-border: #34D399;
+      --done-ink: #A7F3D0;
+      --border: #2B362F;
+      --tag-kor: #FCA5A5;
+      --tag-kor-bg: #3B1A1A;
+      --tag-math: #93C5FD;
+      --tag-math-bg: #172542;
+      --tag-eng: #5EEAD4;
+      --tag-eng-bg: #113330;
+      --tag-app: #C4B5FD;
+      --tag-app-bg: #2B1C42;
+      --tag-rev: #FCD34D;
+      --tag-rev-bg: #36270B;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.45;
+  }
+
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+
+  /* Chalkboard Header */
+  .board {
+    background: linear-gradient(145deg, var(--board), var(--board-deep));
+    color: var(--board-text);
+    border-radius: 20px;
+    padding: 20px 18px 18px;
+    box-shadow: var(--shadow);
+    border: 3px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .board-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .board-title {
+    font-family: 'Jua', sans-serif;
+    font-size: 25px;
+    line-height: 1.2;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .date-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .date-btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--board-text);
+    border: none;
+    border-radius: 10px;
+    min-width: 36px;
+    height: 36px;
+    font-size: 16px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .date-btn:active { transform: scale(0.94); }
+
+  .date-label {
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 10px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    cursor: pointer;
+    border: none;
+    color: var(--board-text);
+    font-family: inherit;
+  }
+
+  .star-badge {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 8px 12px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .star-badge-num {
+    font-family: 'Jua', sans-serif;
+    font-size: 22px;
+    color: #FDE047;
+    line-height: 1.1;
+  }
+  .star-badge-sub {
+    font-size: 11px;
+    opacity: 0.88;
+    margin-top: 2px;
+  }
+
+  .progress-wrap {
+    margin-top: 16px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .progress-track {
+    height: 12px;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #FACC15, #4ADE80);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  /* Week strip */
+  .week-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin: 14px 0 18px;
+  }
+  .day-pill {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 4px;
+    text-align: center;
+    cursor: pointer;
+    min-height: 58px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: var(--ink);
+    font-family: inherit;
+  }
+  .day-pill.selected {
+    border-color: var(--board);
+    box-shadow: 0 0 0 2px rgba(31, 81, 59, 0.2);
+  }
+  .day-pill.all-done {
+    background: var(--done-bg);
+    border-color: var(--done-border);
+  }
+  .day-pill-name {
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+  .day-pill-date {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .day-pill-mark {
+    font-size: 13px;
+    line-height: 1;
+    min-height: 14px;
+  }
+
+  /* Section label */
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 18px 2px 10px;
+  }
+  .section-title {
+    font-family: 'Jua', sans-serif;
+    font-size: 18px;
+    margin: 0;
+  }
+  .section-hint {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  /* Timetable List */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .study-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    color: var(--ink);
+    font-family: inherit;
+    box-shadow: var(--shadow);
+    transition: transform 0.1s ease, background 0.2s ease, border-color 0.2s ease;
+    min-height: 68px;
+  }
+  .study-card:active {
+    transform: scale(0.985);
+  }
+  .study-card.now {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .study-card.done {
+    background: var(--done-bg);
+    border-color: var(--done-border);
+  }
+
+  .check-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2.5px solid var(--border);
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 20px;
+    transition: all 0.18s ease;
+  }
+  .study-card.done .check-circle {
+    background: var(--done-border);
+    border-color: var(--done-border);
+    color: #FFFFFF;
+    transform: scale(1.06);
+  }
+
+  .study-main {
+    flex: 1;
+    min-width: 0;
+  }
+  .study-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
+  }
+  .time-chip {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .now-badge {
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--accent);
+    color: #FFFFFF;
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+  .subj-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+  .tag-kor { color: var(--tag-kor); background: var(--tag-kor-bg); }
+  .tag-math { color: var(--tag-math); background: var(--tag-math-bg); }
+  .tag-eng { color: var(--tag-eng); background: var(--tag-eng-bg); }
+  .tag-app { color: var(--tag-app); background: var(--tag-app-bg); }
+  .tag-rev { color: var(--tag-rev); background: var(--tag-rev-bg); }
+
+  .study-title {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .study-card.done .study-title {
+    color: var(--done-ink);
+  }
+  .study-sub {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  /* Break / Lunch row */
+  .break-row {
+    background: var(--surface-rest);
+    border-radius: 12px;
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--ink-muted);
+    gap: 10px;
+  }
+  .break-row.lunch {
+    padding: 12px 14px;
+    font-weight: 600;
+    border: 1.5px dashed var(--border);
+  }
+  .break-time {
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  /* Final Day Completion Box */
+  .finish-box {
+    margin-top: 20px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .finish-box.completed {
+    background: var(--done-bg);
+    border-color: var(--done-border);
+  }
+  .finish-title {
+    font-family: 'Jua', sans-serif;
+    font-size: 19px;
+    margin: 0 0 4px;
+  }
+  .finish-desc {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin: 0 0 12px;
+  }
+  .finish-btn {
+    width: 100%;
+    min-height: 48px;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Jua', sans-serif;
+    font-size: 17px;
+    cursor: pointer;
+    background: var(--board);
+    color: var(--board-text);
+    transition: transform 0.1s ease;
+  }
+  .finish-btn:active { transform: scale(0.98); }
+  .finish-box.completed .finish-btn {
+    background: var(--done-border);
+    color: #FFFFFF;
+  }
+
+  /* Footer actions */
+  .footer-actions {
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .link-btn {
+    font-size: 13px;
+    color: var(--ink-muted);
+    text-decoration: none;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface-rest);
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  @media (min-width: 680px) {
+    .board { padding: 24px; }
+    .board-title { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="board">
+    <div class="board-top">
+      <div>
+        <h1 class="board-title">하율이 겨울방학 시간표</h1>
+        <div class="date-nav">
+          <button class="date-btn" id="prevDay" aria-label="이전 날">◀</button>
+          <button class="date-label" id="todayBtn" title="오늘로 돌아가기"></button>
+          <button class="date-btn" id="nextDay" aria-label="다음 날">▶</button>
+        </div>
+      </div>
+      <div class="star-badge">
+        <div class="star-badge-num" id="totalDoneDays">0일</div>
+        <div class="star-badge-sub">완료한 날</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="progressText">오늘 공부 0 / 6개 완료</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="week-strip" id="weekStrip"></div>
+
+  <div class="section-head">
+    <h2 class="section-title">오늘의 공부 순서</h2>
+    <span class="section-hint">끝난 공부를 눌러서 별 도장을 찍어요</span>
+  </div>
+
+  <div class="timeline" id="timeline"></div>
+
+  <section class="finish-box" id="finishBox">
+    <h3 class="finish-title" id="finishTitle">오늘 일정 마무리 체크</h3>
+    <p class="finish-desc" id="finishDesc">공부 6개를 다 끝냈으면 오늘 완료 도장을 꾹 눌러주세요!</p>
+    <button class="finish-btn" id="finishBtn">오늘 일정 완료! 도장 찍기 ⭐</button>
+  </section>
+
+  <div class="footer-actions">
+    <button class="link-btn" id="resetDayBtn">오늘 체크 초기화</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const VACATION_BLOCKS = [
+    {
+      type: "study",
+      id: "eri",
+      start: "09:30",
+      end: "10:00",
+      tag: "국어",
+      tagClass: "tag-kor",
+      title: "ERI 독해가 문해력이다 1단계",
+      sub: "하루 1강 (1/20 전까지 21강 완강 목표)"
+    },
+    {
+      type: "break",
+      start: "10:00",
+      end: "10:10",
+      label: "☕ 쉬는 시간 (10분) · 물 마시기 · 스트레칭"
+    },
+    {
+      type: "study",
+      id: "soma",
+      start: "10:10",
+      end: "10:40",
+      tag: "수학",
+      tagClass: "tag-math",
+      title: "소마셈 (1주차 분량)",
+      sub: "약 30분 · 틀린 문제는 바로 고치기"
+    },
+    {
+      type: "break",
+      start: "10:40",
+      end: "10:50",
+      label: "☕ 쉬는 시간 (10분) · 간식 · 눈 쉬기"
+    },
+    {
+      type: "study",
+      id: "sight",
+      start: "10:50",
+      end: "11:20",
+      tag: "영어",
+      tagClass: "tag-eng",
+      title: "니콜쌤 기적의 사이트 워드",
+      sub: "하루 1강 (전체 20강)"
+    },
+    {
+      type: "break",
+      lunch: true,
+      start: "11:20",
+      end: "13:45",
+      label: "🍱 점심 & 자유시간 (2시간 25분 넉넉히 놀기)"
+    },
+    {
+      type: "study",
+      id: "grammar",
+      start: "13:45",
+      end: "14:15",
+      tag: "영어",
+      tagClass: "tag-eng",
+      title: "니콜쌤 초등영문법 777 레벨0",
+      sub: "하루 1강 (남은 15강)"
+    },
+    {
+      type: "break",
+      start: "14:15",
+      end: "14:25",
+      label: "☕ 쉬는 시간 (10분) · 스트레칭"
+    },
+    {
+      type: "study",
+      id: "duolingo",
+      start: "14:25",
+      end: "14:35",
+      tag: "영어 앱",
+      tagClass: "tag-app",
+      title: "듀오링고 ABC",
+      sub: "10분 · 레슨 1~2개 가볍게"
+    },
+    {
+      type: "study",
+      id: "khan",
+      start: "14:35",
+      end: "14:45",
+      tag: "영어 앱",
+      tagClass: "tag-app",
+      title: "칸 아카데미 키즈",
+      sub: "10분 · 학습 경로 + 동화책 1권"
+    },
+    {
+      type: "break",
+      start: "14:45",
+      end: "14:55",
+      label: "☕ 쉬는 시간 (10분)"
+    },
+    {
+      type: "study",
+      id: "review",
+      start: "14:55",
+      end: "15:10",
+      tag: "복습",
+      tagClass: "tag-rev",
+      title: "오늘의 복습 (15분)",
+      sub: "사이트 워드·영문법 말로 퀴즈 + 문해력 한 줄 요약"
+    },
+    {
+      type: "break",
+      lunch: true,
+      start: "15:10",
+      end: "",
+      label: "🎈 공부 끝! 자유시간 · 체험 나들이"
+    }
+  ];
+
+  const SCHOOL_BLOCKS = [
+    {
+      type: "study",
+      id: "eri",
+      start: "15:00",
+      end: "15:30",
+      tag: "국어",
+      tagClass: "tag-kor",
+      title: "ERI 독해가 문해력이다 1단계",
+      sub: "하루 1강 (1/20 전까지 21강 완강 목표)"
+    },
+    {
+      type: "break",
+      start: "15:30",
+      end: "15:40",
+      label: "☕ 쉬는 시간 (10분) · 물 마시기 · 스트레칭"
+    },
+    {
+      type: "study",
+      id: "soma",
+      start: "15:40",
+      end: "16:10",
+      tag: "수학",
+      tagClass: "tag-math",
+      title: "소마셈 (1주차 분량)",
+      sub: "약 30분 · 틀린 문제는 바로 고치기"
+    },
+    {
+      type: "break",
+      start: "16:10",
+      end: "16:20",
+      label: "☕ 쉬는 시간 (10분) · 간식 · 눈 쉬기"
+    },
+    {
+      type: "study",
+      id: "sight",
+      start: "16:20",
+      end: "16:50",
+      tag: "영어",
+      tagClass: "tag-eng",
+      title: "니콜쌤 기적의 사이트 워드",
+      sub: "하루 1강 (전체 20강)"
+    },
+    {
+      type: "break",
+      lunch: true,
+      start: "16:50",
+      end: "17:50",
+      label: "🍽️ 저녁 식사 & 자유시간 (1시간)"
+    },
+    {
+      type: "study",
+      id: "grammar",
+      start: "17:50",
+      end: "18:20",
+      tag: "영어",
+      tagClass: "tag-eng",
+      title: "니콜쌤 초등영문법 777 레벨0",
+      sub: "하루 1강 (남은 15강)"
+    },
+    {
+      type: "break",
+      start: "18:20",
+      end: "18:30",
+      label: "☕ 쉬는 시간 (10분) · 스트레칭"
+    },
+    {
+      type: "study",
+      id: "duolingo",
+      start: "18:30",
+      end: "18:40",
+      tag: "영어 앱",
+      tagClass: "tag-app",
+      title: "듀오링고 ABC",
+      sub: "10분 · 레슨 1~2개 가볍게"
+    },
+    {
+      type: "study",
+      id: "khan",
+      start: "18:40",
+      end: "18:50",
+      tag: "영어 앱",
+      tagClass: "tag-app",
+      title: "칸 아카데미 키즈",
+      sub: "10분 · 학습 경로 + 동화책 1권"
+    },
+    {
+      type: "break",
+      start: "18:50",
+      end: "19:00",
+      label: "☕ 쉬는 시간 (10분)"
+    },
+    {
+      type: "study",
+      id: "review",
+      start: "19:00",
+      end: "19:15",
+      tag: "복습",
+      tagClass: "tag-rev",
+      title: "오늘의 복습 (15분)",
+      sub: "사이트 워드·영문법 말로 퀴즈 + 문해력 한 줄 요약"
+    },
+    {
+      type: "break",
+      lunch: true,
+      start: "19:15",
+      end: "",
+      label: "🎈 공부 끝! 자유시간 · 쉬기"
+    }
+  ];
+
+  const SCHOOL_DATES = new Set(["2026-12-22", "2026-12-23", "2026-12-24"]);
+  function getBlocksForDate(dateStr) {
+    return SCHOOL_DATES.has(dateStr) ? SCHOOL_BLOCKS : VACATION_BLOCKS;
+  }
+
+  const STUDY_IDS = VACATION_BLOCKS.filter(b => b.type === "study").map(b => b.id);
+  const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+  function toDateStr(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function addDays(dateStr, delta) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    dt.setDate(dt.getDate() + delta);
+    return toDateStr(dt);
+  }
+
+  function formatKoreanDate(dateStr) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    const w = WEEKDAYS[dt.getDay()];
+    return `${m}월 ${d}일 (${w})`;
+  }
+
+  function studyKey(dateStr, id) {
+    return `study:${dateStr}:${id}`;
+  }
+  function dayDoneKey(dateStr) {
+    return `daydone:${dateStr}`;
+  }
+
+  function isStudyDone(dateStr, id) {
+    return localStorage.getItem(studyKey(dateStr, id)) === "1";
+  }
+  function isDayDone(dateStr) {
+    return localStorage.getItem(dayDoneKey(dateStr)) === "1";
+  }
+
+  function countAllDoneDays() {
+    let count = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("daydone:") && localStorage.getItem(k) === "1") {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  function timeToMins(t) {
+    if (!t) return null;
+    const [h, m] = t.split(":").map(Number);
+    return h * 60 + m;
+  }
+
+  const todayStr = toDateStr(new Date());
+  let selectedDate = sessionStorage.getItem("selectedDate") || todayStr;
+
+  function renderWeekStrip() {
+    const strip = document.getElementById("weekStrip");
+    strip.innerHTML = "";
+    const [y, m, d] = selectedDate.split("-").map(Number);
+    const base = new Date(y, m - 1, d);
+    const dayOfWeek = base.getDay();
+    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const monday = new Date(y, m - 1, d + mondayOffset);
+
+    for (let i = 0; i < 7; i++) {
+      const cur = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+      const curStr = toDateStr(cur);
+      const doneCount = STUDY_IDS.filter(id => isStudyDone(curStr, id)).length;
+      const dayDone = isDayDone(curStr);
+
+      const btn = document.createElement("button");
+      btn.className = "day-pill" +
+        (curStr === selectedDate ? " selected" : "") +
+        (dayDone ? " all-done" : "");
+
+      const mark = dayDone ? "⭐" : (doneCount > 0 ? `${doneCount}/${STUDY_IDS.length}` : "·");
+      btn.innerHTML = `
+        <span class="day-pill-name">${WEEKDAYS[cur.getDay()]}</span>
+        <span class="day-pill-date">${cur.getDate()}</span>
+        <span class="day-pill-mark">${mark}</span>
+      `;
+      btn.addEventListener("click", () => {
+        selectedDate = curStr;
+        sessionStorage.setItem("selectedDate", selectedDate);
+        render();
+      });
+      strip.appendChild(btn);
+    }
+  }
+
+  function render() {
+    const blocks = getBlocksForDate(selectedDate);
+    const isSchoolDay = SCHOOL_DATES.has(selectedDate);
+    const [sy, sm, sd] = selectedDate.split("-").map(Number);
+    const dayIdx = new Date(sy, sm - 1, sd).getDay();
+    const isWeekend = dayIdx === 0 || dayIdx === 6;
+    const dateLabel = document.getElementById("todayBtn");
+    dateLabel.textContent = formatKoreanDate(selectedDate) +
+      (selectedDate === todayStr ? " · 오늘" : "") +
+      (isSchoolDay ? " · 학교(오후)" : (isWeekend ? " · 주말" : ""));
+
+    const sectionHint = document.querySelector(".section-hint");
+    if (sectionHint) {
+      sectionHint.textContent = isWeekend
+        ? "주말은 쉬거나 빠진 문해력 1강만 보충해요"
+        : "끝난 공부를 눌러서 별 도장을 찍어요";
+    }
+
+    const now = new Date();
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+    const isToday = selectedDate === todayStr;
+
+    const doneCount = STUDY_IDS.filter(id => isStudyDone(selectedDate, id)).length;
+    const pct = Math.round((doneCount / STUDY_IDS.length) * 100);
+
+    document.getElementById("progressText").textContent = `오늘 공부 ${doneCount} / ${STUDY_IDS.length}개 완료`;
+    document.getElementById("progressPct").textContent = `${pct}%`;
+    document.getElementById("progressFill").style.width = `${pct}%`;
+    document.getElementById("totalDoneDays").textContent = `${countAllDoneDays()}일`;
+
+    renderWeekStrip();
+
+    const timeline = document.getElementById("timeline");
+    timeline.innerHTML = "";
+
+    blocks.forEach(item => {
+      if (item.type === "break") {
+        const div = document.createElement("div");
+        div.className = "break-row" + (item.lunch ? " lunch" : "");
+        const timeText = item.end ? `${item.start} ~ ${item.end}` : `${item.start} ~`;
+        div.innerHTML = `<span>${item.label}</span><span class="break-time">${timeText}</span>`;
+        timeline.appendChild(div);
+        return;
+      }
+
+      const done = isStudyDone(selectedDate, item.id);
+      const sMin = timeToMins(item.start);
+      const eMin = timeToMins(item.end);
+      const isNow = isToday && !done && sMin !== null && eMin !== null && nowMins >= sMin && nowMins < eMin;
+
+      const btn = document.createElement("button");
+      btn.className = "study-card" + (done ? " done" : "") + (isNow ? " now" : "");
+      btn.innerHTML = `
+        <div class="check-circle">${done ? "★" : ""}</div>
+        <div class="study-main">
+          <div class="study-top">
+            <span class="time-chip">${item.start} ~ ${item.end}</span>
+            <span class="subj-tag ${item.tagClass}">${item.tag}</span>
+            ${isNow ? '<span class="now-badge">지금 시간</span>' : ""}
+          </div>
+          <div class="study-title">${item.title}</div>
+          <div class="study-sub">${item.sub}</div>
+        </div>
+      `;
+      btn.addEventListener("click", () => {
+        const next = !isStudyDone(selectedDate, item.id);
+        if (next) {
+          localStorage.setItem(studyKey(selectedDate, item.id), "1");
+        } else {
+          localStorage.removeItem(studyKey(selectedDate, item.id));
+        }
+        render();
+      });
+      timeline.appendChild(btn);
+    });
+
+    const dayDone = isDayDone(selectedDate);
+    const finishBox = document.getElementById("finishBox");
+    const finishTitle = document.getElementById("finishTitle");
+    const finishDesc = document.getElementById("finishDesc");
+    const finishBtn = document.getElementById("finishBtn");
+
+    finishBox.className = "finish-box" + (dayDone ? " completed" : "");
+    if (dayDone) {
+      finishTitle.textContent = "오늘 공부 모두 완료! 🎉";
+      finishDesc.textContent = "하율이 오늘 정말 잘했어요! 달력에 별 도장이 찍혔어요.";
+      finishBtn.textContent = "완료 도장 찍힘 ⭐ (누르면 취소)";
+    } else if (doneCount === STUDY_IDS.length) {
+      finishTitle.textContent = `${STUDY_IDS.length}개 공부 다 끝냈어요!`;
+      finishDesc.textContent = "아래 버튼을 눌러서 오늘 하루 완료 도장을 찍어주세요.";
+      finishBtn.textContent = "오늘 일정 완료! 도장 찍기 ⭐";
+    } else {
+      finishTitle.textContent = "오늘 일정 마무리 체크";
+      finishDesc.textContent = `지금 ${doneCount}개 완료! 공부가 다 끝나면 완료 도장을 눌러주세요.`;
+      finishBtn.textContent = "오늘 일정 완료! 도장 찍기 ⭐";
+    }
+  }
+
+  document.getElementById("prevDay").addEventListener("click", () => {
+    selectedDate = addDays(selectedDate, -1);
+    sessionStorage.setItem("selectedDate", selectedDate);
+    render();
+  });
+
+  document.getElementById("nextDay").addEventListener("click", () => {
+    selectedDate = addDays(selectedDate, 1);
+    sessionStorage.setItem("selectedDate", selectedDate);
+    render();
+  });
+
+  document.getElementById("todayBtn").addEventListener("click", () => {
+    selectedDate = todayStr;
+    sessionStorage.setItem("selectedDate", selectedDate);
+    render();
+  });
+
+  document.getElementById("finishBtn").addEventListener("click", () => {
+    const next = !isDayDone(selectedDate);
+    if (next) {
+      localStorage.setItem(dayDoneKey(selectedDate), "1");
+    } else {
+      localStorage.removeItem(dayDoneKey(selectedDate));
+    }
+    render();
+  });
+
+  let resetArmed = false;
+  let resetTimer = null;
+  document.getElementById("resetDayBtn").addEventListener("click", () => {
+    const btn = document.getElementById("resetDayBtn");
+    if (!resetArmed) {
+      resetArmed = true;
+      btn.textContent = "한 번 더 누르면 초기화됩니다";
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        resetArmed = false;
+        btn.textContent = "오늘 체크 초기화";
+      }, 3000);
+      return;
+    }
+    resetArmed = false;
+    clearTimeout(resetTimer);
+    btn.textContent = "오늘 체크 초기화";
+    STUDY_IDS.forEach(id => localStorage.removeItem(studyKey(selectedDate, id)));
+    localStorage.removeItem(dayDoneKey(selectedDate));
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
