@@ -9,6 +9,10 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231F513B'/><text x='50' y='67' font-size='58' text-anchor='middle'>⏰</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231F513B'/><text x='50' y='67' font-size='58' text-anchor='middle'>⏰</text></svg>">
 <title>하율이 겨울방학 시간표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
   /*
    * 3 possible physical forms:
@@ -477,7 +481,7 @@
 
     <div class="progress-wrap">
       <div class="progress-meta">
-        <span id="progressText">오늘 공부 0 / 6개 완료</span>
+        <span id="progressText">오늘 공부 0개 완료</span>
         <span id="progressPct">0%</span>
       </div>
       <div class="progress-track">
@@ -497,7 +501,7 @@
 
   <section class="finish-box" id="finishBox">
     <h3 class="finish-title" id="finishTitle">오늘 일정 마무리 체크</h3>
-    <p class="finish-desc" id="finishDesc">공부 6개를 다 끝냈으면 오늘 완료 도장을 꾹 눌러주세요!</p>
+    <p class="finish-desc" id="finishDesc">오늘 공부를 다 끝냈으면 완료 도장을 꾹 눌러주세요!</p>
     <button class="finish-btn" id="finishBtn">오늘 일정 완료! 도장 찍기 ⭐</button>
   </section>
 
@@ -566,7 +570,7 @@
       tag: "영어",
       tagClass: "tag-eng",
       title: "니콜쌤 초등영문법 777 레벨0",
-      sub: "하루 1강 (남은 15강)"
+      sub: "하루 1강 · 차근차근 완강하기"
     },
     {
       type: "break",
@@ -634,7 +638,7 @@
       type: "break",
       start: "15:30",
       end: "15:40",
-      label: "☕ 쉬는 시간 (10분) · 물 마시기 · 스트레칭"
+      label: "☕ 쉬는 시간 (10분) · 간식 · 물 마시기"
     },
     {
       type: "study",
@@ -650,92 +654,94 @@
       type: "break",
       start: "16:10",
       end: "16:20",
-      label: "☕ 쉬는 시간 (10분) · 간식 · 눈 쉬기"
+      label: "☕ 쉬는 시간 (10분) · 스트레칭 · 눈 쉬기"
     },
     {
       type: "study",
       id: "sight",
       start: "16:20",
-      end: "16:50",
+      end: "16:45",
       tag: "영어",
       tagClass: "tag-eng",
       title: "니콜쌤 기적의 사이트 워드",
-      sub: "하루 1강 (전체 20강)"
+      sub: "하루 1강 · 또는 영문법 777 1강 가볍게"
+    },
+    {
+      type: "study",
+      id: "engapp",
+      start: "16:45",
+      end: "17:05",
+      tag: "영어 앱",
+      tagClass: "tag-app",
+      title: "듀오링고 ABC · 칸 아카데미 키즈 중 1개",
+      sub: "20분 · 아이가 고른 앱으로 가볍게"
     },
     {
       type: "break",
       lunch: true,
-      start: "16:50",
-      end: "17:50",
-      label: "🍽️ 저녁 식사 & 자유시간 (1시간)"
-    },
-    {
-      type: "study",
-      id: "grammar",
-      start: "17:50",
-      end: "18:20",
-      tag: "영어",
-      tagClass: "tag-eng",
-      title: "니콜쌤 초등영문법 777 레벨0",
-      sub: "하루 1강 (남은 15강)"
-    },
-    {
-      type: "break",
-      start: "18:20",
-      end: "18:30",
-      label: "☕ 쉬는 시간 (10분) · 스트레칭"
-    },
-    {
-      type: "study",
-      id: "duolingo",
-      start: "18:30",
-      end: "18:40",
-      tag: "영어 앱",
-      tagClass: "tag-app",
-      title: "듀오링고 ABC",
-      sub: "10분 · 레슨 1~2개 가볍게"
-    },
-    {
-      type: "study",
-      id: "khan",
-      start: "18:40",
-      end: "18:50",
-      tag: "영어 앱",
-      tagClass: "tag-app",
-      title: "칸 아카데미 키즈",
-      sub: "10분 · 학습 경로 + 동화책 1권"
-    },
-    {
-      type: "break",
-      start: "18:50",
-      end: "19:00",
-      label: "☕ 쉬는 시간 (10분)"
-    },
-    {
-      type: "study",
-      id: "review",
-      start: "19:00",
-      end: "19:15",
-      tag: "복습",
-      tagClass: "tag-rev",
-      title: "오늘의 복습 (15분)",
-      sub: "사이트 워드·영문법 말로 퀴즈 + 문해력 한 줄 요약"
-    },
-    {
-      type: "break",
-      lunch: true,
-      start: "19:15",
+      start: "17:05",
       end: "",
-      label: "🎈 공부 끝! 자유시간 · 쉬기"
+      label: "🍽️ 공부 끝! 저녁 식사 & 자유시간"
+    }
+  ];
+
+  const WEEKEND_BLOCKS = [
+    {
+      type: "study",
+      id: "weekend",
+      start: "",
+      end: "",
+      timeText: "오전/오후 편한 시간",
+      tag: "보충",
+      tagClass: "tag-rev",
+      title: "밀린 문해력 1강 보충 또는 책 읽기",
+      sub: "주말에는 1개만 가볍게 · 쉬고 싶으면 푹 쉬어도 좋아요"
+    },
+    {
+      type: "break",
+      lunch: true,
+      start: "",
+      end: "",
+      timeText: "",
+      label: "🎈 주말은 푹 쉬고 자유시간!"
     }
   ];
 
   const SCHOOL_DATES = new Set(["2026-12-22", "2026-12-23", "2026-12-24"]);
+  const WEEK1_START = "2026-12-21";
+
+  function getWeekNumber(dateStr) {
+    const [y1, m1, d1] = WEEK1_START.split("-").map(Number);
+    const [y2, m2, d2] = dateStr.split("-").map(Number);
+    const diffDays = Math.floor((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
+    return Math.max(1, Math.floor(diffDays / 7) + 1);
+  }
+
+  function isWeekendDate(dateStr) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const day = new Date(y, m - 1, d).getDay();
+    return day === 0 || day === 6;
+  }
+
   function getBlocksForDate(dateStr) {
+    if (isWeekendDate(dateStr)) return WEEKEND_BLOCKS;
     return SCHOOL_DATES.has(dateStr) ? SCHOOL_BLOCKS : VACATION_BLOCKS;
   }
 
-  const STUDY_IDS = VACATION_BLOCKS.filter(b => b.type === "study").map(b => b.id);
+  function getStudyIdsForDate(dateStr) {
+    return getBlocksForDate(dateStr).filter(b => b.type === "study").map(b => b.id);
+  }
+
+  function getTitleForDate(item, dateStr) {
+    if (item.id === "soma") return `소마셈 (${getWeekNumber(dateStr)}주차 분량)`;
+    return item.title;
+  }
+
+  const ALL_STUDY_IDS = Array.from(new Set(
+    [...VACATION_BLOCKS, ...SCHOOL_BLOCKS, ...WEEKEND_BLOCKS]
+      .filter(b => b.type === "study")
+      .map(b => b.id)
+  ));
   const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
   function toDateStr(d) {
@@ -786,7 +792,11 @@
 
   function timeToMins(t) {
     if (!t) return null;
-    const [h, m] = t.split(":").map(Number);
+    const parts = t.split(":");
+    if (parts.length !== 2) return null;
+    const h = Number(parts[0]);
+    const m = Number(parts[1]);
+    if (Number.isNaN(h) || Number.isNaN(m)) return null;
     return h * 60 + m;
   }
 
@@ -805,7 +815,8 @@
     for (let i = 0; i < 7; i++) {
       const cur = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
       const curStr = toDateStr(cur);
-      const doneCount = STUDY_IDS.filter(id => isStudyDone(curStr, id)).length;
+      const dayStudyIds = getStudyIdsForDate(curStr);
+      const doneCount = dayStudyIds.filter(id => isStudyDone(curStr, id)).length;
       const dayDone = isDayDone(curStr);
 
       const btn = document.createElement("button");
@@ -813,7 +824,7 @@
         (curStr === selectedDate ? " selected" : "") +
         (dayDone ? " all-done" : "");
 
-      const mark = dayDone ? "⭐" : (doneCount > 0 ? `${doneCount}/${STUDY_IDS.length}` : "·");
+      const mark = dayDone ? "⭐" : (doneCount > 0 ? `${doneCount}/${dayStudyIds.length}` : "·");
       btn.innerHTML = `
         <span class="day-pill-name">${WEEKDAYS[cur.getDay()]}</span>
         <span class="day-pill-date">${cur.getDate()}</span>
@@ -850,10 +861,12 @@
     const nowMins = now.getHours() * 60 + now.getMinutes();
     const isToday = selectedDate === todayStr;
 
-    const doneCount = STUDY_IDS.filter(id => isStudyDone(selectedDate, id)).length;
-    const pct = Math.round((doneCount / STUDY_IDS.length) * 100);
+    const studyIds = getStudyIdsForDate(selectedDate);
+    const totalCount = studyIds.length;
+    const doneCount = studyIds.filter(id => isStudyDone(selectedDate, id)).length;
+    const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
 
-    document.getElementById("progressText").textContent = `오늘 공부 ${doneCount} / ${STUDY_IDS.length}개 완료`;
+    document.getElementById("progressText").textContent = `오늘 공부 ${doneCount} / ${totalCount}개 완료`;
     document.getElementById("progressPct").textContent = `${pct}%`;
     document.getElementById("progressFill").style.width = `${pct}%`;
     document.getElementById("totalDoneDays").textContent = `${countAllDoneDays()}일`;
@@ -867,8 +880,11 @@
       if (item.type === "break") {
         const div = document.createElement("div");
         div.className = "break-row" + (item.lunch ? " lunch" : "");
-        const timeText = item.end ? `${item.start} ~ ${item.end}` : `${item.start} ~`;
-        div.innerHTML = `<span>${item.label}</span><span class="break-time">${timeText}</span>`;
+        const timeText = item.timeText !== undefined
+          ? item.timeText
+          : (item.end ? `${item.start} ~ ${item.end}` : `${item.start} ~`);
+        div.innerHTML = `<span>${item.label}</span>` +
+          (timeText ? `<span class="break-time">${timeText}</span>` : "");
         timeline.appendChild(div);
         return;
       }
@@ -878,17 +894,18 @@
       const eMin = timeToMins(item.end);
       const isNow = isToday && !done && sMin !== null && eMin !== null && nowMins >= sMin && nowMins < eMin;
 
+      const timeLabel = item.timeText !== undefined ? item.timeText : `${item.start} ~ ${item.end}`;
       const btn = document.createElement("button");
       btn.className = "study-card" + (done ? " done" : "") + (isNow ? " now" : "");
       btn.innerHTML = `
         <div class="check-circle">${done ? "★" : ""}</div>
         <div class="study-main">
           <div class="study-top">
-            <span class="time-chip">${item.start} ~ ${item.end}</span>
+            <span class="time-chip">${timeLabel}</span>
             <span class="subj-tag ${item.tagClass}">${item.tag}</span>
             ${isNow ? '<span class="now-badge">지금 시간</span>' : ""}
           </div>
-          <div class="study-title">${item.title}</div>
+          <div class="study-title">${getTitleForDate(item, selectedDate)}</div>
           <div class="study-sub">${item.sub}</div>
         </div>
       `;
@@ -915,8 +932,8 @@
       finishTitle.textContent = "오늘 공부 모두 완료! 🎉";
       finishDesc.textContent = "하율이 오늘 정말 잘했어요! 달력에 별 도장이 찍혔어요.";
       finishBtn.textContent = "완료 도장 찍힘 ⭐ (누르면 취소)";
-    } else if (doneCount === STUDY_IDS.length) {
-      finishTitle.textContent = `${STUDY_IDS.length}개 공부 다 끝냈어요!`;
+    } else if (totalCount > 0 && doneCount === totalCount) {
+      finishTitle.textContent = `${totalCount}개 공부 다 끝냈어요!`;
       finishDesc.textContent = "아래 버튼을 눌러서 오늘 하루 완료 도장을 찍어주세요.";
       finishBtn.textContent = "오늘 일정 완료! 도장 찍기 ⭐";
     } else {
@@ -971,7 +988,7 @@
     resetArmed = false;
     clearTimeout(resetTimer);
     btn.textContent = "오늘 체크 초기화";
-    STUDY_IDS.forEach(id => localStorage.removeItem(studyKey(selectedDate, id)));
+    ALL_STUDY_IDS.forEach(id => localStorage.removeItem(studyKey(selectedDate, id)));
     localStorage.removeItem(dayDoneKey(selectedDate));
     render();
   });
