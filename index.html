@@ -484,6 +484,32 @@
   .storage-note[hidden] { display: none; }
   .storage-note-icon { flex-shrink: 0; margin-right: 6px; }
 
+  /* 실시간 동기화 상태 배지 */
+  .sync-status {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 3px 10px 3px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--board-text);
+    opacity: 0.92;
+  }
+  .sync-status::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 5px;
+    background: #FDE047;
+    vertical-align: 1px;
+  }
+  .sync-status[data-state="online"]::before { background: #4ADE80; }
+  .sync-status[data-state="offline"]::before { background: #F87171; }
+
   @media (min-width: 680px) {
     .board { padding: 24px; }
     .board-title { font-size: 28px; }
@@ -507,6 +533,8 @@
         <div class="star-badge-sub">완료한 날</div>
       </div>
     </div>
+
+    <div class="sync-status" id="syncStatus" data-state="connecting" role="status" aria-live="polite">연결 중…</div>
 
     <div class="progress-wrap">
       <div class="progress-meta">
@@ -544,6 +572,9 @@
   </div>
 </div>
 
+<!-- Firebase Realtime Database (compat CDN, 무료 Spark) — 실시간 동기화용 -->
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-database-compat.js"></script>
 <script>
 (function () {
   const VACATION_BLOCKS = [
@@ -620,7 +651,7 @@
       tag: "영어 앱",
       tagClass: "tag-app",
       title: "듀오링고 ABC",
-      sub: "10분 · 레슨 1~2개 가볍게"
+      sub: "가볍게 영어 읽기 · 파닉스"
     },
     {
       type: "study",
@@ -630,7 +661,7 @@
       tag: "영어 앱",
       tagClass: "tag-app",
       title: "칸 아카데미 키즈",
-      sub: "10분 · 학습 경로 + 동화책 1권"
+      sub: "아이가 고른 영어 활동"
     },
     {
       type: "break",
@@ -702,13 +733,23 @@
     },
     {
       type: "study",
-      id: "engapp",
+      id: "duolingo",
       start: "16:45",
+      end: "16:55",
+      tag: "영어 앱",
+      tagClass: "tag-app",
+      title: "듀오링고 ABC",
+      sub: "가볍게 영어 읽기 · 파닉스"
+    },
+    {
+      type: "study",
+      id: "khan",
+      start: "16:55",
       end: "17:05",
       tag: "영어 앱",
       tagClass: "tag-app",
-      title: "듀오링고 ABC · 칸 아카데미 키즈 중 1개",
-      sub: "20분 · 아이가 고른 앱으로 가볍게"
+      title: "칸 아카데미 키즈",
+      sub: "아이가 고른 영어 활동"
     },
     {
       type: "break",
@@ -741,6 +782,61 @@
     }
   ];
 
+  // 2026-12-21(월)은 오후 3시에 시작했고 국어(ERI)·사이트 워드는 하지 않았다.
+  // 이 날짜에만 적용되는 별도 시간표 (2026-12-22~24 학교 가는 날과 다른 평일·주말은 그대로).
+  const MONDAY_21_BLOCKS = [
+    {
+      type: "study",
+      id: "soma",
+      start: "15:00",
+      end: "15:30",
+      tag: "수학",
+      tagClass: "tag-math",
+      title: "소마셈 (1주차 분량)",
+      sub: "약 30분 · 틀린 문제는 바로 고치기"
+    },
+    {
+      type: "break",
+      start: "15:30",
+      end: "15:40",
+      label: "☕ 쉬는 시간 (10분) · 간식 · 물 마시기"
+    },
+    {
+      type: "study",
+      id: "duolingo",
+      start: "15:40",
+      end: "15:50",
+      tag: "영어 앱",
+      tagClass: "tag-app",
+      title: "듀오링고 ABC",
+      sub: "가볍게 영어 읽기 · 파닉스"
+    },
+    {
+      type: "study",
+      id: "khan",
+      start: "15:50",
+      end: "16:00",
+      tag: "영어 앱",
+      tagClass: "tag-app",
+      title: "칸 아카데미 키즈",
+      sub: "아이가 고른 영어 활동"
+    },
+    {
+      type: "break",
+      lunch: true,
+      start: "16:00",
+      end: "",
+      label: "🍽️ 공부 끝! 저녁 식사 & 자유시간"
+    }
+  ];
+
+  const SPECIAL_DATE_BLOCKS = {
+    "2026-12-21": MONDAY_21_BLOCKS
+  };
+  const SPECIAL_DATE_SUFFIX = {
+    "2026-12-21": "오후"
+  };
+
   const SCHOOL_DATES = ["2026-12-22", "2026-12-23", "2026-12-24"];
   const WEEK1_START = "2026-12-21";
 
@@ -762,6 +858,9 @@
   }
 
   function getBlocksForDate(dateStr) {
+    if (Object.prototype.hasOwnProperty.call(SPECIAL_DATE_BLOCKS, dateStr)) {
+      return SPECIAL_DATE_BLOCKS[dateStr];
+    }
     if (isWeekendDate(dateStr)) return WEEKEND_BLOCKS;
     return isSchoolDate(dateStr) ? SCHOOL_BLOCKS : VACATION_BLOCKS;
   }
@@ -776,7 +875,7 @@
   }
 
   const ALL_STUDY_IDS = [];
-  [VACATION_BLOCKS, SCHOOL_BLOCKS, WEEKEND_BLOCKS].forEach(list => {
+  [VACATION_BLOCKS, SCHOOL_BLOCKS, WEEKEND_BLOCKS, MONDAY_21_BLOCKS].forEach(list => {
     list.forEach(b => {
       if (b.type === "study" && ALL_STUDY_IDS.indexOf(b.id) === -1) {
         ALL_STUDY_IDS.push(b.id);
@@ -953,6 +1052,232 @@
   const savedSelectedDate = safeSession.getItem("selectedDate");
   let selectedDate = isValidDateStr(savedSelectedDate) ? savedSelectedDate : todayStr;
 
+  // ── Firebase Realtime Database 실시간 동기화 ─────────────────────────
+  // - index.html 주소만 열어도(기본 roomId) 폰·아이패드가 같은 체크 상태를 본다.
+  // - URL 해시에 #room=<20자 이상 영숫자/-/_> 가 있으면 그 방을 우선 사용한다.
+  // - 저장 구조: rooms/<roomId>/state/<key> = "1" (체크) 또는 삭제(null),
+  //             rooms/<roomId>/updatedAt = Date.now()
+  // - SDK 로드 실패·오프라인·권한 거부 등 어떤 오류에서도 페이지가 멈추지 않고
+  //   로컬 저장소 모드로 계속 동작한다.
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyBKyWCatjNZVj290GmJ5AJWXRtdoPw1wfg",
+    authDomain: "hayul-winter-schedule.firebaseapp.com",
+    databaseURL: "https://hayul-winter-schedule-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "hayul-winter-schedule",
+    storageBucket: "hayul-winter-schedule.firebasestorage.app",
+    messagingSenderId: "889878275057",
+    appId: "1:889878275057:web:e7d236eed8aa27c7299a50"
+  };
+  const DEFAULT_ROOM_ID = "b2EwpF4PVDZUTFYclArMLks73rHKXPNh";
+  const ROOM_ID_PATTERN = /^[A-Za-z0-9_-]{20,}$/;
+
+  let syncRoomRef = null;
+  let syncReady = false;            // 첫 value 스냅샷을 받아 서버와 연결됐는지
+  let syncFailed = false;           // 권한 거부 등으로 동기화를 포기했는지
+  let syncEverConnected = false;
+  let syncInitialTimer = null;
+  let syncPendingBeforeInit = {};   // 첫 스냅샷 전에 누른 변경(키 → "1" 또는 null)
+
+  function resolveRoomId() {
+    try {
+      const m = /[#&]room=([^&]+)/.exec(window.location.hash || "");
+      if (m) {
+        const candidate = decodeURIComponent(m[1]);
+        if (ROOM_ID_PATTERN.test(candidate)) return candidate;
+      }
+    } catch (e) { /* 해시가 이상하면 기본 방을 사용 */ }
+    return DEFAULT_ROOM_ID;
+  }
+
+  function setSyncStatus(state) {
+    const el = document.getElementById("syncStatus");
+    if (!el) return;
+    el.setAttribute("data-state", state);
+    el.textContent = state === "online"
+      ? "실시간 동기화 중"
+      : (state === "connecting" ? "연결 중…" : "오프라인(기기 저장)");
+  }
+
+  function isStateKey(key) {
+    return typeof key === "string" &&
+      (key.indexOf("study:") === 0 || key.indexOf("daydone:") === 0);
+  }
+
+  function collectLocalState() {
+    const result = {};
+    try {
+      for (let i = 0; i < safeLocal.length; i++) {
+        const k = safeLocal.key(i);
+        if (isStateKey(k) && safeLocal.getItem(k) === "1") {
+          result[k] = "1";
+        }
+      }
+    } catch (e) { /* 읽을 수 있는 만큼만 */ }
+    return result;
+  }
+
+  // 로컬의 study:*/daydone:* 키를 서버 상태와 정확히 일치시킨다.
+  function syncLocalToState(stateObj) {
+    const localState = collectLocalState();
+    Object.keys(localState).forEach(function (k) {
+      if (!Object.prototype.hasOwnProperty.call(stateObj, k)) {
+        safeLocal.removeItem(k);
+      }
+    });
+    Object.keys(stateObj).forEach(function (k) {
+      if (isStateKey(k) && safeLocal.getItem(k) !== "1") {
+        safeLocal.setItem(k, "1");
+      }
+    });
+  }
+
+  function pushStateChanges(changes) {
+    if (!syncRoomRef || syncFailed) return;
+    if (!syncReady) {
+      Object.keys(changes).forEach(function (k) {
+        syncPendingBeforeInit[k] = changes[k];
+      });
+    }
+    const updates = { updatedAt: Date.now() };
+    Object.keys(changes).forEach(function (k) {
+      updates["state/" + k] = changes[k];
+    });
+    try {
+      syncRoomRef.update(updates).then(null, function () {
+        syncFailed = true;
+        setSyncStatus("offline");
+      });
+    } catch (e) {
+      syncFailed = true;
+      setSyncStatus("offline");
+    }
+  }
+
+  // 로컬에 즉시 반영 + 화면 즉시 갱신 + 서버 전송(가능할 때)
+  function commitChanges(changes) {
+    Object.keys(changes).forEach(function (k) {
+      if (changes[k] === null) {
+        safeLocal.removeItem(k);
+      } else {
+        safeLocal.setItem(k, changes[k]);
+      }
+    });
+    render();
+    pushStateChanges(changes);
+  }
+
+  function handleStateSnapshot(snap) {
+    const raw = snap.val();
+    const serverState = {};
+    if (raw && typeof raw === "object") {
+      Object.keys(raw).forEach(function (k) {
+        if (isStateKey(k) && raw[k] !== null && raw[k] !== undefined && raw[k] !== false) {
+          serverState[k] = "1";
+        }
+      });
+    }
+
+    if (!syncReady) {
+      // 첫 스냅샷: 서버가 비어 있으면 로컬 체크를 시딩, 값이 있으면 최초 1회 합집합 병합
+      syncReady = true;
+      const localState = collectLocalState();
+      const serverEmpty = Object.keys(serverState).length === 0;
+      const merged = {};
+      const toPush = {};
+
+      Object.keys(serverState).forEach(function (k) { merged[k] = "1"; });
+      if (serverEmpty) {
+        Object.keys(localState).forEach(function (k) {
+          merged[k] = "1";
+          toPush[k] = "1";
+        });
+      } else {
+        Object.keys(localState).forEach(function (k) {
+          if (!merged[k]) toPush[k] = "1";
+          merged[k] = "1";
+        });
+      }
+      // 첫 스냅샷 전에 이 기기에서 누른 변경(체크/해제)은 그대로 반영
+      Object.keys(syncPendingBeforeInit).forEach(function (k) {
+        const v = syncPendingBeforeInit[k];
+        if (v === null) {
+          delete merged[k];
+        } else {
+          merged[k] = "1";
+        }
+        toPush[k] = v;
+      });
+      syncPendingBeforeInit = {};
+
+      syncLocalToState(merged);
+      if (Object.keys(toPush).length > 0) {
+        pushStateChanges(toPush);
+      }
+      if (!syncFailed) setSyncStatus("online");
+      render();
+      return;
+    }
+
+    // 이후 스냅샷은 서버 상태를 진실의 원천으로 삼는다(다른 기기에서 해제한 것도 반영)
+    syncLocalToState(serverState);
+    render();
+  }
+
+  function handleSyncError() {
+    syncFailed = true;
+    setSyncStatus("offline");
+  }
+
+  function initRealtimeSync() {
+    if (typeof firebase === "undefined" || !firebase ||
+        typeof firebase.initializeApp !== "function" ||
+        typeof firebase.database !== "function") {
+      setSyncStatus("offline");
+      return;
+    }
+    try {
+      const app = (firebase.apps && firebase.apps.length > 0)
+        ? firebase.app()
+        : firebase.initializeApp(FIREBASE_CONFIG);
+      const db = firebase.database(app);
+      const roomId = resolveRoomId();
+      syncRoomRef = db.ref("rooms/" + roomId);
+      const stateRef = syncRoomRef.child("state");
+
+      stateRef.on("value", function (snap) {
+        try {
+          handleStateSnapshot(snap);
+        } catch (e) { /* 스냅샷 처리 오류가 나도 화면은 계속 동작 */ }
+      }, function () {
+        handleSyncError();
+      });
+
+      db.ref(".info/connected").on("value", function (snap) {
+        const connected = snap.val() === true;
+        if (connected) {
+          syncEverConnected = true;
+          if (syncInitialTimer) {
+            clearTimeout(syncInitialTimer);
+            syncInitialTimer = null;
+          }
+          if (!syncFailed) setSyncStatus(syncReady ? "online" : "connecting");
+        } else if (syncEverConnected) {
+          if (!syncFailed) setSyncStatus("offline");
+        }
+      });
+
+      // 연결이 오래 걸리면(오프라인) 상태 문구를 오프라인으로 바꾼다
+      syncInitialTimer = setTimeout(function () {
+        syncInitialTimer = null;
+        if (!syncReady && !syncEverConnected) {
+          setSyncStatus("offline");
+        }
+      }, 4000);
+    } catch (e) {
+      handleSyncError();
+    }
+  }
+
   function renderWeekStrip() {
     const strip = document.getElementById("weekStrip");
     strip.innerHTML = "";
@@ -996,9 +1321,13 @@
     const dayIdx = new Date(sy, sm - 1, sd).getDay();
     const isWeekend = dayIdx === 0 || dayIdx === 6;
     const dateLabel = document.getElementById("todayBtn");
-    dateLabel.textContent = formatKoreanDate(selectedDate) +
-      (selectedDate === todayStr ? " · 오늘" : "") +
-      (isSchoolDay ? " · 학교(오후)" : (isWeekend ? " · 주말" : ""));
+    const specialSuffix = Object.prototype.hasOwnProperty.call(SPECIAL_DATE_SUFFIX, selectedDate)
+      ? SPECIAL_DATE_SUFFIX[selectedDate]
+      : null;
+    dateLabel.textContent = formatKoreanDate(selectedDate) + (specialSuffix !== null
+      ? ` · ${specialSuffix}`
+      : ((selectedDate === todayStr ? " · 오늘" : "") +
+        (isSchoolDay ? " · 학교(오후)" : (isWeekend ? " · 주말" : ""))));
 
     const sectionHint = document.querySelector(".section-hint");
     if (sectionHint) {
@@ -1061,13 +1390,11 @@
         </div>
       `;
       btn.addEventListener("click", () => {
+        const key = studyKey(selectedDate, item.id);
         const next = !isStudyDone(selectedDate, item.id);
-        if (next) {
-          safeLocal.setItem(studyKey(selectedDate, item.id), "1");
-        } else {
-          safeLocal.removeItem(studyKey(selectedDate, item.id));
-        }
-        render();
+        const changes = {};
+        changes[key] = next ? "1" : null;
+        commitChanges(changes);
       });
       timeline.appendChild(btn);
     });
@@ -1113,13 +1440,11 @@
   });
 
   document.getElementById("finishBtn").addEventListener("click", () => {
+    const key = dayDoneKey(selectedDate);
     const next = !isDayDone(selectedDate);
-    if (next) {
-      safeLocal.setItem(dayDoneKey(selectedDate), "1");
-    } else {
-      safeLocal.removeItem(dayDoneKey(selectedDate));
-    }
-    render();
+    const changes = {};
+    changes[key] = next ? "1" : null;
+    commitChanges(changes);
   });
 
   let resetArmed = false;
@@ -1139,12 +1464,16 @@
     resetArmed = false;
     clearTimeout(resetTimer);
     btn.textContent = "오늘 체크 초기화";
-    ALL_STUDY_IDS.forEach(id => safeLocal.removeItem(studyKey(selectedDate, id)));
-    safeLocal.removeItem(dayDoneKey(selectedDate));
-    render();
+    const changes = {};
+    ALL_STUDY_IDS.forEach(id => { changes[studyKey(selectedDate, id)] = null; });
+    // 예전 통합 항목(듀오링고·칸 아카데미 중 1개)의 레거시 키도 함께 정리
+    changes[studyKey(selectedDate, "engapp")] = null;
+    changes[dayDoneKey(selectedDate)] = null;
+    commitChanges(changes);
   });
 
   render();
+  initRealtimeSync();
 })();
 </script>
 </body>
