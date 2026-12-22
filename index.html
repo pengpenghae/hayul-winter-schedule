@@ -7,7 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="하율이 시간표">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231F513B'/><text x='50' y='67' font-size='58' text-anchor='middle'>⏰</text></svg>">
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231F513B'/><text x='50' y='67' font-size='58' text-anchor='middle'>⏰</text></svg>">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
 <title>하율이 겨울방학 시간표</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -84,6 +85,16 @@
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+  /* iOS/iPadOS Safari 구형 WebKit 호환: 버튼 기본 외형·롱프레스 선택/콜아웃·더블탭 확대 방지 */
+  button {
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+
   html, body {
     margin: 0;
     padding: 0;
@@ -96,6 +107,7 @@
   .wrap {
     max-width: 760px;
     margin: 0 auto;
+    padding: 16px 16px 32px;
     padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
   }
 
@@ -113,8 +125,9 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 12px;
   }
+  /* flex gap은 구형 WebKit(iOS 14 이하)에서 무시되므로 margin으로 간격을 보장한다 */
+  .board-top > * + * { margin-left: 12px; }
 
   .board-title {
     font-family: 'Jua', sans-serif;
@@ -127,9 +140,9 @@
   .date-nav {
     display: flex;
     align-items: center;
-    gap: 6px;
     margin-top: 8px;
   }
+  .date-nav > * + * { margin-left: 6px; }
 
   .date-btn {
     background: rgba(255, 255, 255, 0.14);
@@ -220,10 +233,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
     color: var(--ink);
     font-family: inherit;
   }
+  .day-pill > * + * { margin-top: 2px; }
   .day-pill.selected {
     border-color: var(--board);
     box-shadow: 0 0 0 2px rgba(31, 81, 59, 0.2);
@@ -268,8 +281,8 @@
   .timeline {
     display: flex;
     flex-direction: column;
-    gap: 10px;
   }
+  .timeline > * + * { margin-top: 10px; }
 
   .study-card {
     background: var(--surface);
@@ -278,7 +291,6 @@
     padding: 14px 14px;
     display: flex;
     align-items: center;
-    gap: 12px;
     cursor: pointer;
     text-align: left;
     width: 100%;
@@ -288,6 +300,7 @@
     transition: transform 0.1s ease, background 0.2s ease, border-color 0.2s ease;
     min-height: 68px;
   }
+  .study-card > * + * { margin-left: 12px; }
   .study-card:active {
     transform: scale(0.985);
   }
@@ -327,10 +340,10 @@
   .study-top {
     display: flex;
     align-items: center;
-    gap: 6px;
     flex-wrap: wrap;
-    margin-bottom: 3px;
+    margin: 0 -3px -3px;
   }
+  .study-top > * { margin: 0 3px 6px; }
   .time-chip {
     font-size: 12px;
     font-weight: 700;
@@ -380,8 +393,8 @@
     justify-content: space-between;
     font-size: 13px;
     color: var(--ink-muted);
-    gap: 10px;
   }
+  .break-row > * + * { margin-left: 10px; }
   .break-row.lunch {
     padding: 12px 14px;
     font-weight: 600;
@@ -440,9 +453,9 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
     flex-wrap: wrap;
   }
+  .footer-actions > * + * { margin-left: 10px; }
   .link-btn {
     font-size: 13px;
     color: var(--ink-muted);
@@ -454,6 +467,22 @@
     cursor: pointer;
     font-family: inherit;
   }
+
+  /* 저장이 제한된 환경에서만 JS가 hidden을 해제해 표시하는 안내 */
+  .storage-note {
+    display: flex;
+    align-items: flex-start;
+    margin: 12px 2px 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1.5px dashed var(--accent);
+    background: var(--accent-soft);
+    color: var(--ink);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .storage-note[hidden] { display: none; }
+  .storage-note-icon { flex-shrink: 0; margin-right: 6px; }
 
   @media (min-width: 680px) {
     .board { padding: 24px; }
@@ -489,6 +518,11 @@
       </div>
     </div>
   </header>
+
+  <div class="storage-note" id="storageNote" role="status" hidden>
+    <span class="storage-note-icon" aria-hidden="true">⚠️</span>
+    <span>이 화면에서는 체크 저장이 제한되어, 닫으면 체크가 사라져요. 사파리 일반 탭이나 홈 화면 아이콘으로 열어 주세요.</span>
+  </div>
 
   <div class="week-strip" id="weekStrip"></div>
 
@@ -707,8 +741,12 @@
     }
   ];
 
-  const SCHOOL_DATES = new Set(["2026-12-22", "2026-12-23", "2026-12-24"]);
+  const SCHOOL_DATES = ["2026-12-22", "2026-12-23", "2026-12-24"];
   const WEEK1_START = "2026-12-21";
+
+  function isSchoolDate(dateStr) {
+    return SCHOOL_DATES.indexOf(dateStr) !== -1;
+  }
 
   function getWeekNumber(dateStr) {
     const [y1, m1, d1] = WEEK1_START.split("-").map(Number);
@@ -725,7 +763,7 @@
 
   function getBlocksForDate(dateStr) {
     if (isWeekendDate(dateStr)) return WEEKEND_BLOCKS;
-    return SCHOOL_DATES.has(dateStr) ? SCHOOL_BLOCKS : VACATION_BLOCKS;
+    return isSchoolDate(dateStr) ? SCHOOL_BLOCKS : VACATION_BLOCKS;
   }
 
   function getStudyIdsForDate(dateStr) {
@@ -737,17 +775,24 @@
     return item.title;
   }
 
-  const ALL_STUDY_IDS = Array.from(new Set(
-    [...VACATION_BLOCKS, ...SCHOOL_BLOCKS, ...WEEKEND_BLOCKS]
-      .filter(b => b.type === "study")
-      .map(b => b.id)
-  ));
+  const ALL_STUDY_IDS = [];
+  [VACATION_BLOCKS, SCHOOL_BLOCKS, WEEKEND_BLOCKS].forEach(list => {
+    list.forEach(b => {
+      if (b.type === "study" && ALL_STUDY_IDS.indexOf(b.id) === -1) {
+        ALL_STUDY_IDS.push(b.id);
+      }
+    });
+  });
   const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+  function pad2(n) {
+    return n < 10 ? "0" + n : String(n);
+  }
 
   function toDateStr(d) {
     const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
+    const m = pad2(d.getMonth() + 1);
+    const day = pad2(d.getDate());
     return `${y}-${m}-${day}`;
   }
 
@@ -765,6 +810,110 @@
     return `${m}월 ${d}일 (${w})`;
   }
 
+  // localStorage/sessionStorage 안전 래퍼:
+  // 사파리 개인정보 보호 모드, 쿠키/저장소 차단, 인앱 브라우저/WebView에서
+  // 접근이 예외를 던져도 페이지가 멈추지 않도록 모든 접근을 try/catch로 감싸고
+  // 사용할 수 없으면 메모리 저장소로 대체한다.
+  function makeSafeStorage(storageName) {
+    const mem = {};
+    const memOrder = [];
+    let backing = null;
+    let usable = false;
+
+    try {
+      backing = window[storageName];
+      if (backing && typeof backing.getItem === "function") {
+        const probeKey = "__schedule_probe__";
+        backing.setItem(probeKey, "1");
+        if (backing.getItem(probeKey) === "1") {
+          usable = true;
+        }
+        backing.removeItem(probeKey);
+      }
+    } catch (e) {
+      usable = false;
+      backing = null;
+    }
+
+    function fallbackToMemory() {
+      if (usable && backing) {
+        try {
+          for (let i = 0; i < backing.length; i++) {
+            const k = backing.key(i);
+            if (k && !Object.prototype.hasOwnProperty.call(mem, k)) {
+              const v = backing.getItem(k);
+              if (v !== null) {
+                mem[k] = v;
+                memOrder.push(k);
+              }
+            }
+          }
+        } catch (e) { /* 읽을 수 있는 만큼만 옮긴다 */ }
+      }
+      usable = false;
+      backing = null;
+    }
+
+    return {
+      isAvailable: function () { return usable; },
+      getItem: function (key) {
+        if (usable && backing) {
+          try { return backing.getItem(key); } catch (e) { fallbackToMemory(); }
+        }
+        return Object.prototype.hasOwnProperty.call(mem, key) ? mem[key] : null;
+      },
+      setItem: function (key, value) {
+        const v = String(value);
+        if (usable && backing) {
+          try { backing.setItem(key, v); return; } catch (e) { fallbackToMemory(); }
+        }
+        if (!Object.prototype.hasOwnProperty.call(mem, key)) {
+          memOrder.push(key);
+        }
+        mem[key] = v;
+      },
+      removeItem: function (key) {
+        if (usable && backing) {
+          try { backing.removeItem(key); } catch (e) { fallbackToMemory(); }
+        }
+        if (Object.prototype.hasOwnProperty.call(mem, key)) {
+          delete mem[key];
+          const idx = memOrder.indexOf(key);
+          if (idx !== -1) memOrder.splice(idx, 1);
+        }
+      },
+      key: function (index) {
+        if (usable && backing) {
+          try { return backing.key(index); } catch (e) { fallbackToMemory(); }
+        }
+        return index >= 0 && index < memOrder.length ? memOrder[index] : null;
+      },
+      get length() {
+        if (usable && backing) {
+          try { return backing.length; } catch (e) { fallbackToMemory(); }
+        }
+        return memOrder.length;
+      }
+    };
+  }
+
+  const safeLocal = makeSafeStorage("localStorage");
+  const safeSession = makeSafeStorage("sessionStorage");
+
+  function isStorageRestricted() {
+    return !safeLocal.isAvailable() || !safeSession.isAvailable();
+  }
+
+  function updateStorageNote() {
+    const note = document.getElementById("storageNote");
+    if (!note) return;
+    note.hidden = !isStorageRestricted();
+  }
+
+  function isValidDateStr(s) {
+    return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  }
+
   function studyKey(dateStr, id) {
     return `study:${dateStr}:${id}`;
   }
@@ -773,17 +922,17 @@
   }
 
   function isStudyDone(dateStr, id) {
-    return localStorage.getItem(studyKey(dateStr, id)) === "1";
+    return safeLocal.getItem(studyKey(dateStr, id)) === "1";
   }
   function isDayDone(dateStr) {
-    return localStorage.getItem(dayDoneKey(dateStr)) === "1";
+    return safeLocal.getItem(dayDoneKey(dateStr)) === "1";
   }
 
   function countAllDoneDays() {
     let count = 0;
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.startsWith("daydone:") && localStorage.getItem(k) === "1") {
+    for (let i = 0; i < safeLocal.length; i++) {
+      const k = safeLocal.key(i);
+      if (k && k.indexOf("daydone:") === 0 && safeLocal.getItem(k) === "1") {
         count++;
       }
     }
@@ -801,7 +950,8 @@
   }
 
   const todayStr = toDateStr(new Date());
-  let selectedDate = sessionStorage.getItem("selectedDate") || todayStr;
+  const savedSelectedDate = safeSession.getItem("selectedDate");
+  let selectedDate = isValidDateStr(savedSelectedDate) ? savedSelectedDate : todayStr;
 
   function renderWeekStrip() {
     const strip = document.getElementById("weekStrip");
@@ -832,7 +982,7 @@
       `;
       btn.addEventListener("click", () => {
         selectedDate = curStr;
-        sessionStorage.setItem("selectedDate", selectedDate);
+        safeSession.setItem("selectedDate", selectedDate);
         render();
       });
       strip.appendChild(btn);
@@ -841,7 +991,7 @@
 
   function render() {
     const blocks = getBlocksForDate(selectedDate);
-    const isSchoolDay = SCHOOL_DATES.has(selectedDate);
+    const isSchoolDay = isSchoolDate(selectedDate);
     const [sy, sm, sd] = selectedDate.split("-").map(Number);
     const dayIdx = new Date(sy, sm - 1, sd).getDay();
     const isWeekend = dayIdx === 0 || dayIdx === 6;
@@ -870,6 +1020,7 @@
     document.getElementById("progressPct").textContent = `${pct}%`;
     document.getElementById("progressFill").style.width = `${pct}%`;
     document.getElementById("totalDoneDays").textContent = `${countAllDoneDays()}일`;
+    updateStorageNote();
 
     renderWeekStrip();
 
@@ -912,9 +1063,9 @@
       btn.addEventListener("click", () => {
         const next = !isStudyDone(selectedDate, item.id);
         if (next) {
-          localStorage.setItem(studyKey(selectedDate, item.id), "1");
+          safeLocal.setItem(studyKey(selectedDate, item.id), "1");
         } else {
-          localStorage.removeItem(studyKey(selectedDate, item.id));
+          safeLocal.removeItem(studyKey(selectedDate, item.id));
         }
         render();
       });
@@ -945,28 +1096,28 @@
 
   document.getElementById("prevDay").addEventListener("click", () => {
     selectedDate = addDays(selectedDate, -1);
-    sessionStorage.setItem("selectedDate", selectedDate);
+    safeSession.setItem("selectedDate", selectedDate);
     render();
   });
 
   document.getElementById("nextDay").addEventListener("click", () => {
     selectedDate = addDays(selectedDate, 1);
-    sessionStorage.setItem("selectedDate", selectedDate);
+    safeSession.setItem("selectedDate", selectedDate);
     render();
   });
 
   document.getElementById("todayBtn").addEventListener("click", () => {
     selectedDate = todayStr;
-    sessionStorage.setItem("selectedDate", selectedDate);
+    safeSession.setItem("selectedDate", selectedDate);
     render();
   });
 
   document.getElementById("finishBtn").addEventListener("click", () => {
     const next = !isDayDone(selectedDate);
     if (next) {
-      localStorage.setItem(dayDoneKey(selectedDate), "1");
+      safeLocal.setItem(dayDoneKey(selectedDate), "1");
     } else {
-      localStorage.removeItem(dayDoneKey(selectedDate));
+      safeLocal.removeItem(dayDoneKey(selectedDate));
     }
     render();
   });
@@ -988,8 +1139,8 @@
     resetArmed = false;
     clearTimeout(resetTimer);
     btn.textContent = "오늘 체크 초기화";
-    ALL_STUDY_IDS.forEach(id => localStorage.removeItem(studyKey(selectedDate, id)));
-    localStorage.removeItem(dayDoneKey(selectedDate));
+    ALL_STUDY_IDS.forEach(id => safeLocal.removeItem(studyKey(selectedDate, id)));
+    safeLocal.removeItem(dayDoneKey(selectedDate));
     render();
   });
 
