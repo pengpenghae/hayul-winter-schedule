@@ -661,25 +661,9 @@
     },
     {
       type: "study",
-      id: "khan",
-      start: "14:45",
-      end: "14:55",
-      tag: "영어 앱",
-      tagClass: "tag-app",
-      title: "칸 아카데미 키즈",
-      sub: "아이가 고른 영어 활동"
-    },
-    {
-      type: "break",
-      start: "14:55",
-      end: "15:05",
-      label: "☕ 쉬는 시간 (10분) · 눈 쉬기"
-    },
-    {
-      type: "study",
       id: "review",
-      start: "15:05",
-      end: "15:20",
+      start: "14:45",
+      end: "15:00",
       tag: "복습",
       tagClass: "tag-rev",
       title: "오늘의 복습 (15분)",
@@ -688,7 +672,7 @@
     {
       type: "break",
       lunch: true,
-      start: "15:20",
+      start: "15:00",
       end: "",
       label: "🎈 공부 끝! 자유시간 · 체험 나들이"
     }
@@ -777,25 +761,9 @@
     },
     {
       type: "study",
-      id: "khan",
-      start: "18:00",
-      end: "18:10",
-      tag: "영어 앱",
-      tagClass: "tag-app",
-      title: "칸 아카데미 키즈",
-      sub: "아이가 고른 영어 활동"
-    },
-    {
-      type: "break",
-      start: "18:10",
-      end: "18:20",
-      label: "☕ 쉬는 시간 (10분)"
-    },
-    {
-      type: "study",
       id: "review",
-      start: "18:20",
-      end: "18:35",
+      start: "18:00",
+      end: "18:15",
       tag: "복습",
       tagClass: "tag-rev",
       title: "오늘의 복습 (15분)",
@@ -804,7 +772,7 @@
     {
       type: "break",
       lunch: true,
-      start: "18:35",
+      start: "18:15",
       end: "",
       label: "🍽️ 공부 끝! 저녁 식사 & 자유시간"
     }
@@ -885,25 +853,9 @@
     },
     {
       type: "study",
-      id: "khan",
-      start: "16:40",
-      end: "16:50",
-      tag: "영어 앱",
-      tagClass: "tag-app",
-      title: "칸 아카데미 키즈",
-      sub: "아이가 고른 영어 활동"
-    },
-    {
-      type: "break",
-      start: "16:50",
-      end: "17:00",
-      label: "☕ 쉬는 시간 (10분) · 눈 쉬기"
-    },
-    {
-      type: "study",
       id: "review",
-      start: "17:00",
-      end: "17:15",
+      start: "16:40",
+      end: "16:55",
       tag: "복습",
       tagClass: "tag-rev",
       title: "오늘의 복습 (15분)",
@@ -912,7 +864,7 @@
     {
       type: "break",
       lunch: true,
-      start: "17:15",
+      start: "16:55",
       end: "",
       label: "🍽️ 공부 끝! 저녁 식사 & 자유시간"
     }
@@ -1554,7 +1506,7 @@
     btn.textContent = "오늘 체크 초기화";
     const changes = {};
     ALL_STUDY_IDS.forEach(id => { changes[studyKey(selectedDate, id)] = null; });
-    // 예전 통합 항목(듀오링고·칸 아카데미 중 1개)의 레거시 키도 함께 정리
+    // 예전 통합 영어 앱 항목(engapp)의 레거시 키도 함께 정리
     changes[studyKey(selectedDate, "engapp")] = null;
     changes[dayDoneKey(selectedDate)] = null;
     commitChanges(changes);
