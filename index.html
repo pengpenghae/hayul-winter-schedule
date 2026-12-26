@@ -788,7 +788,7 @@
       tag: "보충",
       tagClass: "tag-rev",
       title: "밀린 문해력 1강 보충 또는 책 읽기",
-      sub: "주말에는 1개만 가볍게 · 쉬고 싶으면 푹 쉬어도 좋아요"
+      sub: "일요일에는 1개만 가볍게 · 쉬고 싶으면 푹 쉬어도 좋아요"
     },
     {
       type: "break",
@@ -796,7 +796,7 @@
       start: "",
       end: "",
       timeText: "",
-      label: "🎈 주말은 푹 쉬고 자유시간!"
+      label: "🎈 일요일은 푹 쉬고 자유시간!"
     }
   ];
 
@@ -892,9 +892,10 @@
   }
 
   function isWeekendDate(dateStr) {
+    // 토요일은 평일 방학 기본 시간표와 동일하게 적용하고, 일요일만 보충/휴식 시간표 사용
     const [y, m, d] = dateStr.split("-").map(Number);
     const day = new Date(y, m - 1, d).getDay();
-    return day === 0 || day === 6;
+    return day === 0;
   }
 
   function getBlocksForDate(dateStr) {
@@ -1357,9 +1358,7 @@
   function render() {
     const blocks = getBlocksForDate(selectedDate);
     const isSchoolDay = isSchoolDate(selectedDate);
-    const [sy, sm, sd] = selectedDate.split("-").map(Number);
-    const dayIdx = new Date(sy, sm - 1, sd).getDay();
-    const isWeekend = dayIdx === 0 || dayIdx === 6;
+    const isWeekend = isWeekendDate(selectedDate);
     const dateLabel = document.getElementById("todayBtn");
     const specialSuffix = Object.prototype.hasOwnProperty.call(SPECIAL_DATE_SUFFIX, selectedDate)
       ? SPECIAL_DATE_SUFFIX[selectedDate]
@@ -1367,12 +1366,12 @@
     dateLabel.textContent = formatKoreanDate(selectedDate) + (specialSuffix !== null
       ? ` · ${specialSuffix}`
       : ((selectedDate === todayStr ? " · 오늘" : "") +
-        (isSchoolDay ? " · 학교(오후)" : (isWeekend ? " · 주말" : ""))));
+        (isSchoolDay ? " · 학교(오후)" : (isWeekend ? " · 일요일" : ""))));
 
     const sectionHint = document.querySelector(".section-hint");
     if (sectionHint) {
       sectionHint.textContent = isWeekend
-        ? "주말은 쉬거나 빠진 문해력 1강만 보충해요"
+        ? "일요일은 쉬거나 빠진 문해력 1강만 보충해요"
         : "끝난 공부를 눌러서 별 도장을 찍어요";
     }
 
