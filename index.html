@@ -1152,6 +1152,51 @@
 
   const SCHOOL_DATES = ["2026-12-22", "2026-12-23", "2026-12-24"];
   const WEEK1_START = "2026-12-21";
+  const VOCAB_START = "2026-12-26";
+
+  function shiftTime(hhmm, deltaMin) {
+    if (!hhmm) return "";
+    const [h, m] = hhmm.split(":").map(Number);
+    const total = h * 60 + m + deltaMin;
+    return `${pad2(Math.floor(total / 60))}:${pad2(total % 60)}`;
+  }
+
+  function withVocabFromDate(blocks, dateStr) {
+    if (dateStr < VOCAB_START) return blocks;
+    const result = [];
+    let shift = 0;
+    for (let i = 0; i < blocks.length; i++) {
+      const b = blocks[i];
+      if (b.id === "duolingo") {
+        const vocabStart = shiftTime(b.start, shift);
+        const vocabEnd = shiftTime(vocabStart, 15);
+        const breakStart = vocabEnd;
+        const breakEnd = shiftTime(breakStart, 10);
+        result.push({
+          type: "study",
+          id: "vocab",
+          start: vocabStart,
+          end: vocabEnd,
+          tag: "영어",
+          tagClass: "tag-eng",
+          title: "기적의 초등 필수 영단어",
+          sub: "하루 분량 · 단어 읽고 뜻 익히기"
+        });
+        result.push({
+          type: "break",
+          start: breakStart,
+          end: breakEnd,
+          label: "☕ 쉬는 시간 (10분) · 눈 쉬기"
+        });
+        shift += 25;
+      }
+      result.push(Object.assign({}, b, {
+        start: shiftTime(b.start, shift),
+        end: shiftTime(b.end, shift)
+      }));
+    }
+    return result;
+  }
 
   function isSchoolDate(dateStr) {
     return SCHOOL_DATES.indexOf(dateStr) !== -1;
@@ -1175,8 +1220,10 @@
     if (Object.prototype.hasOwnProperty.call(SPECIAL_DATE_BLOCKS, dateStr)) {
       return SPECIAL_DATE_BLOCKS[dateStr];
     }
-    if (isWeekendDate(dateStr)) return WEEKEND_BLOCKS;
-    return isSchoolDate(dateStr) ? SCHOOL_BLOCKS : VACATION_BLOCKS;
+    const base = isWeekendDate(dateStr)
+      ? WEEKEND_BLOCKS
+      : (isSchoolDate(dateStr) ? SCHOOL_BLOCKS : VACATION_BLOCKS);
+    return withVocabFromDate(base, dateStr);
   }
 
   function getStudyIdsForDate(dateStr) {
@@ -1196,6 +1243,9 @@
       }
     });
   });
+  if (ALL_STUDY_IDS.indexOf("vocab") === -1) {
+    ALL_STUDY_IDS.push("vocab");
+  }
   const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
   function pad2(n) {
